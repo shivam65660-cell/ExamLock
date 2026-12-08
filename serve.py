@@ -3,7 +3,7 @@ import os
 from waitress import serve
 from app import app
 
-host = os.getenv("HOST", "0.0.0.0")
+host = os.getenv("HOST", "127.0.0.1")
 port = int(os.getenv("PORT", "5000"))
 threads = int(os.getenv("WAITRESS_THREADS", "8"))
 print(f"[ExamLock] Waitress listening on http://{host}:{port}")

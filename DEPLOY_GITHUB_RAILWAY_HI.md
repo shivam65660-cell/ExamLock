@@ -48,7 +48,7 @@ git push
 1. Railway account mein sign in karein.
 2. Dashboard → **New Project** → **Deploy from GitHub repo**.
 3. GitHub connect karein aur `ExamLock-Lite` repository select karein.
-4. Service ke deploy logs check karein. Root `Procfile` command `python serve.py` chalata hai; `serve.py` Railway ka `PORT` environment variable aur `HOST=0.0.0.0` use karta hai.
+4. Service ke deploy logs check karein. Root `Procfile` command `python serve.py` chalata hai. Public deployment ke liye `HOST=0.0.0.0` environment variable set karein; bina explicit setting ke server localhost (`127.0.0.1`) par bind hota hai.
 5. Service ke settings/volumes mein ek persistent Volume attach karein aur mount path `/data` set karein.
 6. Service ke Variables mein ye values add karein:
 

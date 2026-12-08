@@ -59,8 +59,13 @@
       if (result.terminated) {
         lockExam('Exam session locked', 'The configured violation policy was reached. Your exam session has been locked. Contact the exam administrator.');
       }
-      if (result.completed && eventType === 'time_expired') {
+      if (result.completed) {
         lockExam('Time is over', 'The exam timer has ended. Please contact the exam administrator if you need assistance.');
+      }
+      if (eventType === 'time_expired' && result.deadline && !result.completed) {
+        deadline = result.deadline;
+        active = true;
+        updateTimer();
       }
       return result;
     } catch (_) {
@@ -127,8 +132,11 @@
     timer.parentElement.classList.toggle('warning', remaining <= 300);
     if (remaining <= 0 && active) {
       active = false;
-      sendEvent('time_expired', 'Timer reached zero');
-      if (!lockedOut) lockExam('Time is over', 'The configured exam duration has ended. Your answers, if submitted, remain with Google Forms.');
+      sendEvent('time_expired', 'Timer reached zero').then((result) => {
+        if (!result || !result.deadline || result.completed) {
+          if (!lockedOut) lockExam('Time is over', 'The configured exam duration has ended. Your answers, if submitted, remain with Google Forms.');
+        }
+      });
     }
   }
 

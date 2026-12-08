@@ -14,6 +14,7 @@ ExamLock Lite is a lightweight web wrapper for a published Google Forms quiz. Th
 
 ### Admin
 - First-run administrator setup with password hashing.
+- Public About page describing the project, workflow and browser-monitoring limits.
 - Create an exam using a published Google Forms responder URL.
 - Configure title, description, duration, violation threshold and policy.
 - Generate a random public student link.
@@ -40,8 +41,11 @@ ExamLock Lite is a lightweight web wrapper for a published Google Forms quiz. Th
 - `hashlib.sha256()` — stores only a hash of the temporary exam session key.
 - `werkzeug.security` — salted password hashing and verification for administrators.
 - CSRF validation on state-changing requests.
+- Persistent failed-login throttling by client IP and account/IP pair.
 - Parameterized SQLite queries to reduce SQL injection risk.
 - Security response headers and secure cookie options.
+- Server-enforced exam deadlines and paused-exam session termination.
+- Spreadsheet-formula neutralization in exported CSV audit fields.
 - Server-side event audit logging.
 - Supporting scripts for link validation, database backup and audit summaries.
 
@@ -144,12 +148,12 @@ The CSV export is also available from each exam detail page. Run the unit tests 
 
 `python app.py` binds to `127.0.0.1` by default. This is local-only. Students on other devices cannot open a `127.0.0.1` link from your admin PC.
 
-For a classroom LAN demo, you can set `HOST=0.0.0.0` and allow the chosen port through the local firewall, then share the server PC's LAN address. Do this only on a trusted network.
+`serve.py` binds to `127.0.0.1` by default. For a classroom LAN demo, explicitly set `HOST=0.0.0.0` and allow the chosen port through the local firewall, then share the server PC's LAN address. Do this only on a trusted network.
 
 For internet deployment:
 - Deploy to a Python host/VM and run `python serve.py` (Waitress).
 - Put the app behind a reverse proxy with valid HTTPS/TLS.
-- Set `COOKIE_SECURE=1` and a long random `SECRET_KEY` in the environment.
+- Keep `COOKIE_SECURE=1` (the default) and set a long random `SECRET_KEY` in the environment.
 - Use a persistent, backed-up database path.
 - Restrict admin access; consider VPN, IP allowlisting, rate limiting and multi-factor authentication.
 - Do not use Flask's development server for a public exam deployment.

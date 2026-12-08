@@ -19,6 +19,7 @@
         <span class="brand-copy"><strong>EXAM<span>LOCK</span></strong><small>SECURE ASSESSMENT NETWORK</small></span>
       </a>
       <div class="topbar-right">
+        <a class="button button-ghost button-small" href="{{ url_for('about') }}">ABOUT</a>
         <span class="live-indicator"><i></i> SYSTEM ONLINE</span>
         {% if session.get('admin_id') %}
           <span class="user-chip"><span class="user-dot"></span>{{ session.get('admin_username', 'ADMIN') }}</span>

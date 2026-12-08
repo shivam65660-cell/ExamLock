@@ -69,7 +69,7 @@ app.config.update(
     SECRET_KEY=load_or_create_secret(),
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
-    SESSION_COOKIE_SECURE=os.getenv("COOKIE_SECURE", "0") == "1",
+    SESSION_COOKIE_SECURE=os.getenv("COOKIE_SECURE", "1") == "1",
     PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
     MAX_CONTENT_LENGTH=1 * 1024 * 1024,
 )
@@ -92,6 +92,9 @@ EVENT_LABELS = {
     "page_exit": "Exam page is being closed or navigated away",
     "time_expired": "Exam timer expired",
 }
+LOGIN_FAILURE_LIMIT = 5
+LOGIN_WINDOW = timedelta(minutes=15)
+LOGIN_LOCKOUT = timedelta(minutes=15)
 
 
 @contextmanager
@@ -151,6 +154,14 @@ def init_db() -> None:
             details TEXT DEFAULT '',
             created_at TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS login_attempts (
+            scope TEXT NOT NULL,
+            identifier TEXT NOT NULL,
+            failed_attempts INTEGER NOT NULL,
+            window_started_at TEXT NOT NULL,
+            locked_until TEXT,
+            PRIMARY KEY (scope, identifier)
+        );
         CREATE INDEX IF NOT EXISTS idx_exams_token ON exams(public_token);
         CREATE INDEX IF NOT EXISTS idx_sessions_exam ON exam_sessions(exam_id);
         CREATE INDEX IF NOT EXISTS idx_violations_exam ON violations(exam_id);
@@ -165,8 +176,60 @@ def iso_now() -> str:
     return now_utc().isoformat(timespec="seconds")
 
 
+def parse_utc(value: str) -> datetime:
+    parsed = datetime.fromisoformat(value)
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
 def sha256_text(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
+def login_throttle_keys(username: str, remote_addr: str) -> tuple[tuple[str, str], ...]:
+    ip_address = remote_addr or "unknown"
+    account_key = f"{username.casefold()[:32]}@{ip_address}"
+    return (("ip", ip_address), ("account_ip", account_key))
+
+
+def is_login_throttled(db, keys: tuple[tuple[str, str], ...], now: datetime) -> bool:
+    for scope, identifier in keys:
+        attempt = db.execute(
+            "SELECT locked_until FROM login_attempts WHERE scope = ? AND identifier = ?",
+            (scope, identifier),
+        ).fetchone()
+        if attempt and attempt["locked_until"] and parse_utc(attempt["locked_until"]) > now:
+            return True
+    return False
+
+
+def record_login_failure(db, keys: tuple[tuple[str, str], ...], now: datetime) -> None:
+    window_start = now - LOGIN_WINDOW
+    for scope, identifier in keys:
+        attempt = db.execute(
+            "SELECT failed_attempts, window_started_at FROM login_attempts "
+            "WHERE scope = ? AND identifier = ?",
+            (scope, identifier),
+        ).fetchone()
+        if not attempt or parse_utc(attempt["window_started_at"]) < window_start:
+            failed_attempts = 1
+            window_started_at = now
+        else:
+            failed_attempts = attempt["failed_attempts"] + 1
+            window_started_at = parse_utc(attempt["window_started_at"])
+        locked_until = (
+            (now + LOGIN_LOCKOUT).isoformat(timespec="seconds")
+            if failed_attempts >= LOGIN_FAILURE_LIMIT
+            else None
+        )
+        db.execute(
+            "INSERT OR REPLACE INTO login_attempts "
+            "(scope, identifier, failed_attempts, window_started_at, locked_until) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (scope, identifier, failed_attempts,
+             window_started_at.isoformat(timespec="seconds"), locked_until),
+        )
 
 
 def admin_exists() -> bool:
@@ -268,6 +331,11 @@ def home():
     return redirect(url_for("admin_login"))
 
 
+@app.route("/about")
+def about():
+    return render_template("about.html")
+
+
 @app.route("/admin/setup", methods=["GET", "POST"])
 def admin_setup():
     if admin_exists():
@@ -302,18 +370,38 @@ def admin_login():
     if not admin_exists():
         return redirect(url_for("admin_setup"))
     if request.method == "POST":
-        username = request.form.get("username", "").strip()
+        username = request.form.get("username", "").strip()[:32]
         password = request.form.get("password", "")
+        keys = login_throttle_keys(username, request.remote_addr or "")
+        current_time = now_utc()
         with get_db() as db:
-            admin = db.execute("SELECT * FROM admins WHERE username = ?", (username,)).fetchone()
-        if admin and check_password_hash(admin["password_hash"], password):
+            db.execute(
+                "DELETE FROM login_attempts WHERE window_started_at < ?",
+                ((current_time - timedelta(days=1)).isoformat(timespec="seconds"),),
+            )
+            throttled = is_login_throttled(db, keys, current_time)
+            admin = None if throttled else db.execute(
+                "SELECT * FROM admins WHERE username = ?", (username,)
+            ).fetchone()
+            authenticated = bool(
+                admin and check_password_hash(admin["password_hash"], password)
+            )
+            if authenticated:
+                for scope, identifier in keys:
+                    db.execute(
+                        "DELETE FROM login_attempts WHERE scope = ? AND identifier = ?",
+                        (scope, identifier),
+                    )
+            elif not throttled:
+                record_login_failure(db, keys, current_time)
+        if authenticated:
             session.clear()
             session["admin_id"] = admin["id"]
             session["admin_username"] = admin["username"]
             session["csrf_token"] = secrets.token_urlsafe(32)
             session.permanent = True
             return redirect(url_for("dashboard"))
-        flash("Invalid username or password.", "error")
+        flash("Invalid username or password, or too many attempts. Try again later.", "error")
     return render_template("login.html")
 
 
@@ -444,10 +532,19 @@ def export_csv(exam_id: int):
     writer.writerow(["Candidate", "Roll number", "Started (UTC)", "Ended (UTC)",
                      "Session status", "Violation count", "Event type", "Details", "Event time (UTC)"])
     for row in rows:
-        writer.writerow(list(row))
+        writer.writerow([safe_csv_cell(value) for value in row])
     filename = f"examlock_exam_{exam_id}_audit.csv"
     return Response(output.getvalue(), mimetype="text/csv",
                     headers={"Content-Disposition": f"attachment; filename={filename}"})
+
+
+def safe_csv_cell(value):
+    if value is None:
+        return ""
+    text = str(value)
+    if text.startswith(("\t", "\r", "\n")) or text.lstrip(" \t\r\n").startswith(("=", "+", "-", "@")):
+        return "'" + text
+    return text
 
 
 @app.route("/exam/<token>")
@@ -462,18 +559,21 @@ def student_exam(token: str):
 
 @app.post("/api/exam/<token>/start")
 def api_start_exam(token: str):
-    exam = get_exam_by_token(token)
-    if not exam or not exam["is_active"]:
-        return jsonify({"ok": False, "error": "This exam is unavailable."}), 404
     payload = request.get_json(silent=True) or {}
     candidate_name = str(payload.get("candidate_name", "")).strip()[:80]
     candidate_roll = str(payload.get("candidate_roll", "")).strip()[:50]
     if len(candidate_name) < 2:
         return jsonify({"ok": False, "error": "Enter your name to start the exam."}), 400
     raw_key = secrets.token_urlsafe(32)
-    started = now_utc()
-    deadline = started + timedelta(minutes=exam["duration_minutes"])
     with get_db() as db:
+        db.execute("BEGIN IMMEDIATE")
+        exam = db.execute(
+            "SELECT * FROM exams WHERE public_token = ? AND is_active = 1", (token,)
+        ).fetchone()
+        if not exam:
+            return jsonify({"ok": False, "error": "This exam is unavailable."}), 404
+        started = now_utc()
+        deadline = started + timedelta(minutes=exam["duration_minutes"])
         cur = db.execute("""
             INSERT INTO exam_sessions(exam_id, candidate_name, candidate_roll, session_key_hash,
                                       started_at, deadline_at, status)
@@ -505,28 +605,84 @@ def find_active_exam_session(token: str):
     return row
 
 
+def enforce_exam_session_state(db, row):
+    if row["status"] != "in_progress":
+        return {
+            "ok": True,
+            "terminated": row["status"] == "terminated",
+            "completed": row["status"] == "completed",
+            "status": row["status"],
+        }
+    ended_at = now_utc()
+    if not row["is_active"]:
+        db.execute(
+            "UPDATE exam_sessions SET status = 'terminated', ended_at = ? "
+            "WHERE id = ? AND status = 'in_progress'",
+            (ended_at.isoformat(timespec="seconds"), row["id"]),
+        )
+        return {
+            "ok": True, "terminated": True, "completed": False,
+            "status": "terminated", "message": "This exam has been paused.",
+        }
+    if parse_utc(row["deadline_at"]) <= ended_at:
+        event_time = ended_at.isoformat(timespec="seconds")
+        new_count, status = evaluate_event(
+            row["policy"], row["max_violations"], row["violation_count"], "time_expired"
+        )
+        db.execute(
+            "INSERT INTO violations(exam_id, session_id, event_type, details, created_at) "
+            "VALUES (?, ?, 'time_expired', ?, ?)",
+            (row["exam_id"], row["id"], "Server-enforced exam deadline reached", event_time),
+        )
+        db.execute(
+            "UPDATE exam_sessions SET violation_count = ?, last_event_at = ?, status = ?, "
+            "ended_at = ? WHERE id = ? AND status = 'in_progress'",
+            (new_count, event_time, status, event_time, row["id"]),
+        )
+        return {
+            "ok": True, "terminated": False, "completed": True,
+            "status": "completed", "message": "The exam deadline has passed.",
+        }
+    return None
+
+
 @app.post("/api/exam/<token>/event")
 def api_exam_event(token: str):
     row = find_active_exam_session(token)
     if not row:
         return jsonify({"ok": False, "error": "Exam session is invalid or expired."}), 401
-    if row["status"] != "in_progress":
-        return jsonify({"ok": True, "terminated": row["status"] == "terminated", "status": row["status"]})
     payload = request.get_json(silent=True) or {}
     event_type = str(payload.get("event_type", ""))[:40]
     details = str(payload.get("details", ""))[:240]
     if event_type not in EVENT_LABELS:
         return jsonify({"ok": False, "error": "Unsupported event type."}), 400
-    created = iso_now()
-    # Foreground/resume is stored for audit context but does not count as a violation.
     with get_db() as db:
+        db.execute("BEGIN IMMEDIATE")
+        current = db.execute("""
+            SELECT s.*, e.policy, e.max_violations, e.is_active
+            FROM exam_sessions s JOIN exams e ON e.id = s.exam_id
+            WHERE s.id = ? AND s.exam_id = ?
+        """, (row["id"], row["exam_id"])).fetchone()
+        if not current or not secrets.compare_digest(
+            current["session_key_hash"], sha256_text(request.headers.get("X-Exam-Key", ""))
+        ):
+            return jsonify({"ok": False, "error": "Exam session is invalid or expired."}), 401
+        terminal = enforce_exam_session_state(db, current)
+        if terminal:
+            return jsonify(terminal)
+        if event_type == "time_expired":
+            return jsonify({
+                "ok": True, "completed": False,
+                "deadline": parse_utc(current["deadline_at"]).timestamp(),
+            })
+        created = iso_now()
         db.execute("INSERT INTO violations(exam_id, session_id, event_type, details, created_at) VALUES (?, ?, ?, ?, ?)",
-                   (row["exam_id"], row["id"], event_type, details, created))
-        new_count, status = evaluate_event(row["policy"], row["max_violations"], row["violation_count"], event_type)
+                   (current["exam_id"], current["id"], event_type, details, created))
+        new_count, status = evaluate_event(current["policy"], current["max_violations"], current["violation_count"], event_type)
         ended_at = created if status in {"terminated", "completed"} else None
         db.execute("UPDATE exam_sessions SET violation_count = ?, last_event_at = ?, status = ?, ended_at = COALESCE(?, ended_at) WHERE id = ?",
-                   (new_count, created, status, ended_at, row["id"]))
-    logger.info("Exam audit event: session_id=%s type=%s violation_count=%s status=%s", row["id"], event_type, new_count, status)
+                   (new_count, created, status, ended_at, current["id"]))
+    logger.info("Exam audit event: session_id=%s type=%s violation_count=%s status=%s", current["id"], event_type, new_count, status)
     return jsonify({"ok": True, "violation_count": new_count, "terminated": status == "terminated",
                     "completed": status == "completed", "status": status,
                     "message": "Exam session locked by policy." if status == "terminated" else "Event recorded."})
@@ -537,11 +693,26 @@ def api_finish_exam(token: str):
     row = find_active_exam_session(token)
     if not row:
         return jsonify({"ok": False, "error": "Exam session is invalid or expired."}), 401
-    if row["status"] == "in_progress":
-        with get_db() as db:
-            db.execute("UPDATE exam_sessions SET status = 'completed', ended_at = ? WHERE id = ?",
-                       (iso_now(), row["id"]))
-    return jsonify({"ok": True, "status": "completed"})
+    with get_db() as db:
+        db.execute("BEGIN IMMEDIATE")
+        current = db.execute("""
+            SELECT s.*, e.policy, e.max_violations, e.is_active
+            FROM exam_sessions s JOIN exams e ON e.id = s.exam_id
+            WHERE s.id = ? AND s.exam_id = ?
+        """, (row["id"], row["exam_id"])).fetchone()
+        if not current or not secrets.compare_digest(
+            current["session_key_hash"], sha256_text(request.headers.get("X-Exam-Key", ""))
+        ):
+            return jsonify({"ok": False, "error": "Exam session is invalid or expired."}), 401
+        terminal = enforce_exam_session_state(db, current)
+        if terminal:
+            return jsonify(terminal)
+        db.execute(
+            "UPDATE exam_sessions SET status = 'completed', ended_at = ? "
+            "WHERE id = ? AND status = 'in_progress'",
+            (iso_now(), current["id"]),
+        )
+    return jsonify({"ok": True, "completed": True, "status": "completed"})
 
 
 @app.errorhandler(400)

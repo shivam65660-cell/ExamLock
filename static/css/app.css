@@ -241,3 +241,62 @@
     animation: none;
   }
 }
+
+.about-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.about-card {
+  padding: 27px;
+}
+.about-card h2 {
+  margin-top: 16px;
+}
+.about-card p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.75;
+}
+.about-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.about-steps li {
+  display: flex;
+  gap: 13px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.about-steps b {
+  color: var(--green);
+  font: 10px var(--mono);
+}
+.about-limitations {
+  margin-top: 17px;
+}
+.about-author {
+  margin-top: 17px;
+  padding: 24px 27px;
+}
+.about-author h2 {
+  margin: 12px 0 8px;
+}
+.about-author a {
+  color: var(--green);
+  font-size: 13px;
+  text-decoration: none;
+}
+.about-author a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 760px) {
+  .about-grid {
+    grid-template-columns: 1fr;
+  }
+}

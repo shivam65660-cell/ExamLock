@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}About ExamLock Lite{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <div class="eyebrow"><span class="eyebrow-line"></span> PROJECT / ABOUT</div>
+    <h1>About <span>ExamLock Lite</span></h1>
+    <p class="muted-copy">A Flask-based browser monitoring wrapper that helps administrators run timed Google Forms assessments and review browser event activity.</p>
+  </div>
+</section>
+
+<section class="about-grid">
+  <article class="panel about-card">
+    <div class="panel-kicker">WHAT IT DOES</div>
+    <h2>One link for a managed exam flow</h2>
+    <p>Administrators create an assessment, add its published Google Forms responder link, choose a time limit and event policy, then share the generated ExamLock link with candidates.</p>
+    <p>Candidates enter their name and optional roll number, start a timed session and answer questions in the embedded Google Form. ExamLock records selected browser events for administrator review and can export an audit CSV.</p>
+  </article>
+  <article class="panel about-card">
+    <div class="panel-kicker">HOW IT WORKS</div>
+    <ol class="about-steps">
+      <li><b>01</b><span>Create an exam in the administrator dashboard using a Google Forms responder URL.</span></li>
+      <li><b>02</b><span>Share the generated student link. The server creates a session and authoritative deadline when a candidate starts.</span></li>
+      <li><b>03</b><span>Review candidate sessions and logged events, pause or reactivate the link, and export the audit report.</span></li>
+    </ol>
+  </article>
+</section>
+
+<section class="notice-strip about-limitations">
+  <span class="notice-symbol">ⓘ</span>
+  <div>
+    <strong>Important limitations</strong>
+    <p>ExamLock provides best-effort browser monitoring only. It cannot lock a device, block operating-system shortcuts, control other apps, or inspect answers inside Google's cross-origin form. Google Forms handles and stores exam responses; ExamLock stores candidate/session metadata and browser-event records.</p>
+  </div>
+</section>
+
+<section class="panel about-author">
+  <div>
+    <div class="panel-kicker">PROJECT AUTHOR</div>
+    <h2>Shivam Patel</h2>
+    <a href="mailto:shivamsinghpatel5297@gmail.com">shivamsinghpatel5297@gmail.com</a>
+  </div>
+</section>
+{% endblock %}
