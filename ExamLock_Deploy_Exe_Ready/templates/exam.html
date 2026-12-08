@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}{{ exam.title }}{% endblock %}
+{% block body_class %}student-body{% endblock %}
+{% block content %}
+<div class="student-wrap" id="exam-app" data-token="{{ exam.public_token }}" data-csrf="{{ csrf_token() }}" data-duration="{{ exam.duration_minutes }}" data-max-violations="{{ exam.max_violations }}" data-policy="{{ exam.policy }}" data-embed-url="{{ embed_url }}">
+  <div class="student-topline"><div><span class="exam-live-dot"></span> SECURE ASSESSMENT SESSION</div><span class="candidate-exam-id">EXAM-{{ '%04d'|format(exam.id) }}</span></div>
+  <section class="student-intro" id="intro-screen">
+    <div class="student-badge">CANDIDATE PORTAL / AUTHENTICATED LINK</div>
+    <div class="student-intro-grid"><div><h1>{{ exam.title }}</h1><p>{{ exam.description or 'Please read the exam instructions before starting.' }}</p></div><div class="exam-orbit"><div class="orbit-ring ring-a"></div><div class="orbit-ring ring-b"></div><div class="orbit-core">EL<span>01</span></div></div></div>
+    <div class="candidate-fields"><label>FULL NAME<input id="candidate-name" maxlength="80" autocomplete="name" placeholder="Enter your full name" required></label><label>ROLL NUMBER / STUDENT ID <span class="optional">OPTIONAL</span><input id="candidate-roll" maxlength="50" placeholder="Enter your roll number"></label></div>
+    <div class="student-rules"><div class="rule-item"><span>01</span><div><b>Stay on this exam page</b><small>On Android, switching to another app or locking the screen is normally detected when the browser becomes hidden.</small></div></div><div class="rule-item"><span>02</span><div><b>Keep fullscreen enabled</b><small>Allow fullscreen when your browser supports it. A website cannot block Android system navigation or force-close other apps.</small></div></div><div class="rule-item"><span>03</span><div><b>Submit using Google Forms</b><small>Your answers are submitted and stored by Google Forms, not by ExamLock.</small></div></div></div>
+    <div class="student-start-row"><div class="duration-chip"><span>◷</span><div><small>TIME ALLOWED</small><b>{{ exam.duration_minutes }} MINUTES</b></div></div><button id="start-exam" class="button button-primary start-button">START EXAM <span>→</span></button></div>
+    <div class="student-disclaimer">Browser monitoring is best-effort. On Android, leaving the browser or locking the screen may be recorded when this page becomes hidden. This page cannot close other apps, block Android system navigation, guarantee fullscreen, or control shortcuts inside Google Forms.</div>
+  </section>
+  <section class="exam-workspace hidden" id="workspace-screen">
+    <div class="exam-toolbar"><div class="toolbar-left"><span class="exam-live-dot"></span><b>EXAM IN PROGRESS</b><small id="candidate-label"></small></div><div class="toolbar-right"><span class="monitor-status" id="monitor-status">● MONITORING ACTIVE</span><div class="timer-box"><small>TIME LEFT</small><b id="exam-timer">--:--</b></div></div></div>
+    <div id="mobile-monitor-note" class="mobile-monitor-note hidden" role="status" aria-live="polite"></div>
+    <div class="form-frame-wrap"><div class="form-frame-label"><span>GOOGLE FORMS / RESPONDER VIEW</span><span>EXTERNAL FORM CONTENT</span></div><iframe id="google-form-frame" title="Google Forms examination" loading="eager" referrerpolicy="strict-origin-when-cross-origin" src="about:blank" allow="fullscreen"></iframe></div>
+    <div class="workspace-foot"><span><i></i> Your answers are handled directly by Google Forms.</span><button id="finish-exam" class="button button-ghost button-small" type="button">END SESSION</button></div>
+  </section>
+  <section class="locked-screen hidden" id="locked-screen"><div class="lock-symbol">!</div><div class="panel-kicker">SESSION RESTRICTED / EVENT POLICY</div><h2 id="lock-title">Exam session locked</h2><p id="lock-message">A configured browser event policy has locked this session. Contact the exam administrator.</p><div class="lock-meta">SESSION STATUS <b>TERMINATED</b></div></section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/exam.js') }}" defer></script>{% endblock %}

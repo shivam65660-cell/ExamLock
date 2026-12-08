@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Administrator sign in{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-aside">
+    <div class="eyebrow"><span class="eyebrow-line"></span> CONTROL ROOM / AUTHENTICATION</div>
+    <h1>Access the<br><span>command center.</span></h1>
+    <p class="muted-copy">Create secure exam links, keep candidate activity visible, and export an audit trail from one lightweight Python-powered console.</p>
+    <div class="signal-grid"><div><strong>01</strong><span>CREATE EXAMS</span></div><div><strong>02</strong><span>MONITOR EVENTS</span></div><div><strong>03</strong><span>EXPORT AUDITS</span></div></div>
+    <div class="terminal-card"><div class="terminal-head"><span></span><span></span><span></span><small>auth://gateway</small></div><pre><i>$</i> authenticate --admin
+<span class="terminal-green">[ READY ]</span> Secure session gateway
+<span class="terminal-green">[ READY ]</span> Audit logging enabled
+<span class="terminal-green">[ READY ]</span> CSRF protection active
+<i>$</i> <span class="terminal-cursor">▌</span></pre></div>
+  </div>
+  <div class="panel auth-panel">
+    <div class="panel-kicker">RESTRICTED AREA / 02</div>
+    <div class="lock-emblem"><span>⌁</span></div>
+    <h2>Administrator login</h2>
+    <p class="subtext">Sign in to manage your exam sessions.</p>
+    <form method="post" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>USERNAME<input name="username" autocomplete="username" placeholder="Admin username" required autofocus></label>
+      <label>PASSWORD<input name="password" type="password" autocomplete="current-password" placeholder="Your password" required></label>
+      <button class="button button-primary button-wide" type="submit">AUTHENTICATE <span>→</span></button>
+    </form>
+    <div class="micro-note"><span class="shield-mini">◆</span> Authorized administrators only.</div>
+  </div>
+</section>
+{% endblock %}

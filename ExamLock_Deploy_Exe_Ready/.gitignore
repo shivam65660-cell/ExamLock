@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+instance/*.db
+instance/*.db-shm
+instance/*.db-wal
+instance/secret_key
+*.log
+
+# Packaging/build outputs
+.venv-build/
+build/
+dist/
+*.spec

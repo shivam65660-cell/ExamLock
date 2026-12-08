@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Initialize administrator{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-aside">
+    <div class="eyebrow"><span class="eyebrow-line"></span> FIRST-TIME INITIALIZATION</div>
+    <h1>Build a safer<br><span>exam space.</span></h1>
+    <p class="muted-copy">Create the local administrator account to configure Google Forms-based assessments and review browser-side security events.</p>
+    <div class="terminal-card"><div class="terminal-head"><span></span><span></span><span></span><small>setup://examlock</small></div><pre><i>$</i> python app.py
+<span class="terminal-green">[ OK ]</span> Flask engine ready
+<span class="terminal-green">[ OK ]</span> SQLite initialized
+<span class="terminal-green">[ OK ]</span> Security headers loaded
+<i>$</i> <b>create_admin --interactive</b>
+<span class="terminal-cursor">▌</span></pre></div>
+  </div>
+  <div class="panel auth-panel">
+    <div class="panel-kicker">ADMIN ACCESS / 01</div>
+    <h2>Initialize console</h2>
+    <p class="subtext">Choose a strong password. This setup page disappears after the first account is created.</p>
+    <form method="post" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>ADMIN USERNAME<input name="username" autocomplete="username" minlength="3" maxlength="32" placeholder="e.g. exam_admin" required></label>
+      <label>MASTER PASSWORD<input name="password" type="password" autocomplete="new-password" minlength="12" placeholder="At least 12 characters" required></label>
+      <label>CONFIRM PASSWORD<input name="confirm_password" type="password" autocomplete="new-password" minlength="12" placeholder="Repeat password" required></label>
+      <button class="button button-primary button-wide" type="submit">CREATE ADMIN ACCOUNT <span>→</span></button>
+    </form>
+    <div class="micro-note"><span class="shield-mini">◆</span> Password is stored as a one-way hash, never as plain text.</div>
+  </div>
+</section>
+{% endblock %}

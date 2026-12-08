@@ -1,0 +1,3 @@
+{% extends 'base.html' %}
+{% block title %}Error {{ code }}{% endblock %}
+{% block content %}<section class="unavailable panel"><div class="panel-kicker">REQUEST INTERRUPTED / {{ code }}</div><h1>{{ code }} <span>error</span></h1><p>{{ message }}</p><a class="button button-ghost" href="{{ url_for('home') }}">RETURN TO HOME</a></section>{% endblock %}

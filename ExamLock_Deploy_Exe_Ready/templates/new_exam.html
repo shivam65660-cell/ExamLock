@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Create assessment{% endblock %}
+{% block content %}
+<div class="breadcrumbs"><a href="{{ url_for('dashboard') }}">DASHBOARD</a><span>/</span><b>NEW ASSESSMENT</b></div>
+<section class="page-heading compact-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> EXAM CONFIGURATION / 01</div><h1>Create <span>assessment</span></h1><p class="muted-copy">Connect a published Google Forms responder link. Google keeps ownership of the questions and responses.</p></div></section>
+<div class="creation-layout">
+  <form method="post" class="panel creation-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-section-title"><span>01</span><div><h2>Exam details</h2><p>Basic information shown to candidates.</p></div></div>
+    <label>EXAM TITLE<input name="title" maxlength="100" placeholder="e.g. Cyber Security Internal Assessment" required></label>
+    <label>DESCRIPTION <span class="optional">OPTIONAL</span><textarea name="description" rows="3" maxlength="400" placeholder="Instructions for candidates before they begin..."></textarea></label>
+    <div class="form-divider"></div>
+    <div class="form-section-title"><span>02</span><div><h2>Google Forms connection</h2><p>Use the published responder URL, not the editor URL.</p></div></div>
+    <label>GOOGLE FORMS RESPONDER URL<input name="form_url" type="url" placeholder="https://docs.google.com/forms/d/e/.../viewform" required></label>
+    <div class="inline-help"><span>ⓘ</span><div>Open Google Forms → <b>Publish</b> (or Send) → copy the <b>responder link</b>. The URL must end in <code>/viewform</code>. A link ending in <code>/edit</code> is for the form owner and will be rejected.</div></div>
+    <div class="form-divider"></div>
+    <div class="form-section-title"><span>03</span><div><h2>Exam policy</h2><p>Set the timer and browser-event response.</p></div></div>
+    <div class="two-fields"><label>DURATION (MINUTES)<input type="number" name="duration_minutes" min="1" max="360" value="60" required></label><label>VIOLATION THRESHOLD<input type="number" name="max_violations" min="1" max="20" value="3" required></label></div>
+    <label>VIOLATION POLICY<select name="policy"><option value="threshold">Lock after threshold is reached</option><option value="immediate">Lock on first recorded event</option></select></label>
+    <div class="inline-help warning-help"><span>⚠</span><div>Events can include tab/page hidden, Android app background or screen lock, browser focus loss and fullscreen exit. Notifications or accidental actions may also trigger events; test on target phones and set a reasonable threshold.</div></div>
+    <button class="button button-primary button-wide submit-create" type="submit">GENERATE STUDENT EXAM LINK <span>→</span></button>
+  </form>
+  <aside class="side-info">
+    <div class="panel side-card"><div class="panel-kicker">HOW IT WORKS</div><div class="steps-list"><div><b>01</b><span><strong>Paste responder URL</strong><small>Google Forms remains the quiz engine.</small></span></div><div><b>02</b><span><strong>Configure policy</strong><small>Choose timer and browser-event threshold.</small></span></div><div><b>03</b><span><strong>Share exam link</strong><small>Students open it in a modern browser.</small></span></div><div><b>04</b><span><strong>Review audit log</strong><small>Download CSV records after the exam.</small></span></div></div></div>
+    <div class="panel side-card limitation-card"><div class="panel-kicker">SECURITY SCOPE</div><h3>Browser-level controls</h3><p>ExamLock Lite records client-side signals. It cannot stop Alt+Tab, lock Windows, prevent another device, or inspect events inside Google's cross-origin iframe.</p><div class="scope-tags"><span>VISIBLE</span><span>TRANSPARENT</span><span>BEST-EFFORT</span></div></div>
+  </aside>
+</div>
+{% endblock %}
