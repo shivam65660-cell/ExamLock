@@ -1,44 +1,288 @@
+
 {% extends 'base.html' %}
-{% block title %}About ExamLock Lite{% endblock %}
+
+{% block title %}About & Exam Guidelines | ExamLock Lite{% endblock %}
+
 {% block content %}
+
 <section class="page-heading">
   <div>
-    <div class="eyebrow"><span class="eyebrow-line"></span> PROJECT / ABOUT</div>
-    <h1>About <span>ExamLock Lite</span></h1>
-    <p class="muted-copy">A Flask-based browser monitoring wrapper that helps administrators run timed Google Forms assessments and review browser event activity.</p>
+    <div class="eyebrow">
+      <span class="eyebrow-line"></span>
+      STUDENT INFORMATION / EXAM GUIDELINES
+    </div>
+    <h1>Welcome to <span>ExamLock Lite</span></h1>
+    <p class="muted-copy">
+      A secure browser-based examination monitoring platform designed
+      to provide a structured, monitored and fair online examination experience.
+      Please read all instructions carefully before starting your exam.
+    </p>
   </div>
 </section>
 
+<!-- ABOUT EXAMLOCK -->
 <section class="about-grid">
+
   <article class="panel about-card">
-    <div class="panel-kicker">WHAT IT DOES</div>
-    <h2>One link for a managed exam flow</h2>
-    <p>Administrators create an assessment, add its published Google Forms responder link, choose a time limit and event policy, then share the generated ExamLock link with candidates.</p>
-    <p>Candidates enter their name and optional roll number, start a timed session and answer questions in the embedded Google Form. ExamLock records selected browser events for administrator review and can export an audit CSV.</p>
+    <div class="panel-kicker">01 / ABOUT THE PLATFORM</div>
+    <h2>What is ExamLock Lite?</h2>
+
+    <p>
+      ExamLock Lite is a web-based examination monitoring system
+      developed using Python Flask and browser-based technologies.
+      It provides a controlled examination interface for students
+      appearing in online assessments through Google Forms.
+    </p>
+
+    <p>
+      The platform allows administrators to create examinations,
+      configure time limits, share unique examination links and
+      monitor selected browser activity during an active session.
+    </p>
+
+    <p>
+      Students can access their examination directly through a web
+      browser without installing any additional software or mobile
+      application.
+    </p>
+
+    <p>
+      All quiz questions and submitted answers are handled by the
+      original Google Forms platform. ExamLock provides the
+      examination interface, timer and monitoring functionality.
+    </p>
   </article>
+
   <article class="panel about-card">
-    <div class="panel-kicker">HOW IT WORKS</div>
+    <div class="panel-kicker">02 / HOW IT WORKS</div>
+    <h2>Examination Process</h2>
+
     <ol class="about-steps">
-      <li><b>01</b><span>Create an exam in the administrator dashboard using a Google Forms responder URL.</span></li>
-      <li><b>02</b><span>Share the generated student link. The server creates a session and authoritative deadline when a candidate starts.</span></li>
-      <li><b>03</b><span>Review candidate sessions and logged events, pause or reactivate the link, and export the audit report.</span></li>
+      <li>
+        <b>01</b>
+        <span>
+          <strong>Open Examination Link</strong><br>
+          Open the unique ExamLock link shared by your administrator.
+        </span>
+      </li>
+
+      <li>
+        <b>02</b>
+        <span>
+          <strong>Enter Candidate Details</strong><br>
+          Provide your correct name and roll number, if requested.
+        </span>
+      </li>
+
+      <li>
+        <b>03</b>
+        <span>
+          <strong>Start Examination</strong><br>
+          Read the instructions, allow the fullscreen request if
+          prompted, and start your examination.
+        </span>
+      </li>
+
+      <li>
+        <b>04</b>
+        <span>
+          <strong>Attempt Questions</strong><br>
+          Answer questions in the embedded Google Forms interface
+          within the permitted time.
+        </span>
+      </li>
+
+      <li>
+        <b>05</b>
+        <span>
+          <strong>Submit Your Answers</strong><br>
+          Submit the Google Form using its original Submit button
+          before the examination deadline.
+        </span>
+      </li>
     </ol>
   </article>
+
 </section>
 
-<section class="notice-strip about-limitations">
-  <span class="notice-symbol">ⓘ</span>
-  <div>
-    <strong>Important limitations</strong>
-    <p>ExamLock provides best-effort browser monitoring only. It cannot lock a device, block operating-system shortcuts, control other apps, or inspect answers inside Google's cross-origin form. Google Forms handles and stores exam responses; ExamLock stores candidate/session metadata and browser-event records.</p>
-  </div>
+<!-- BEFORE EXAM -->
+<section class="panel about-card">
+  <div class="panel-kicker">03 / BEFORE STARTING</div>
+  <h2>Pre-Examination Checklist</h2>
+
+  <p>Please ensure the following before starting your examination:</p>
+
+  <ul>
+    <li>Use a stable internet connection.</li>
+    <li>Keep your laptop or mobile phone sufficiently charged.</li>
+    <li>Close unnecessary browser tabs and applications.</li>
+    <li>Use an updated version of Google Chrome or Microsoft Edge
+        on desktop where possible.</li>
+    <li>Do not refresh or close the examination page unnecessarily.</li>
+    <li>Read the examination instructions and time limit carefully.</li>
+    <li>Allow the browser's fullscreen request when prompted.</li>
+    <li>Make sure you can access your Google account if the form
+        requires authentication.</li>
+  </ul>
 </section>
 
+<!-- ALLOWED ACTIVITIES -->
+<section class="panel about-card">
+  <div class="panel-kicker">04 / PERMITTED ACTIVITIES</div>
+  <h2>What You Are Allowed to Do</h2>
+
+  <ul>
+    <li>Click on Google Forms questions and answer options.</li>
+    <li>Select radio buttons and checkboxes.</li>
+    <li>Enter text in permitted answer fields.</li>
+    <li>Scroll through the examination questions.</li>
+    <li>Navigate within the Google Form as permitted by its settings.</li>
+    <li>Submit your answers using the original Google Forms Submit button.</li>
+  </ul>
+
+  <p class="muted-copy">
+    Normal interaction with Google Forms is permitted. Clicking
+    questions, selecting options and entering answers should not
+    be treated as examination violations.
+  </p>
+</section>
+
+<!-- PROHIBITED ACTIVITIES -->
+<section class="panel about-card">
+  <div class="panel-kicker">05 / EXAMINATION RESTRICTIONS</div>
+  <h2>What You Must NOT Do</h2>
+
+  <p>
+    To maintain examination integrity, candidates are expected
+    to follow these restrictions throughout the examination:
+  </p>
+
+  <ul>
+    <li>Do not switch to other browser tabs during the examination.</li>
+    <li>Do not open other applications, websites or external resources
+        to search for answers.</li>
+    <li>Do not attempt to copy, paste or cut examination content
+        where these actions are restricted.</li>
+    <li>Do not use right-click or restricted browser context menus.</li>
+    <li>Do not attempt to leave fullscreen mode during the examination.</li>
+    <li>Do not refresh, close or unnecessarily navigate away from
+        the examination page.</li>
+    <li>Do not share examination questions or answers with other
+        candidates.</li>
+    <li>Do not use unauthorized assistance or communication tools.</li>
+  </ul>
+
+  <p>
+    Some restricted actions may generate security events.
+    Depending on the examination policy configured by the
+    administrator, repeated or serious violations may result
+    in the examination session being locked or terminated.
+  </p>
+</section>
+
+<!-- MONITORING -->
+<section class="panel about-card">
+  <div class="panel-kicker">06 / SECURITY & MONITORING</div>
+  <h2>How Does Monitoring Work?</h2>
+
+  <p>
+    ExamLock records selected browser events during an active
+    examination session to help administrators review examination
+    activity.
+  </p>
+
+  <ul>
+    <li>Browser tab visibility changes.</li>
+    <li>Fullscreen exit events.</li>
+    <li>Selected restricted keyboard actions.</li>
+    <li>Right-click and context menu activity.</li>
+    <li>Mobile browser background and resume events, where supported.</li>
+    <li>Examination start time, end time and session status.</li>
+  </ul>
+
+  <p>
+    Recorded events may be available to the examination administrator
+    through the audit log and examination reports.
+  </p>
+
+  <p>
+    <strong>Important:</strong> ExamLock is a browser-based monitoring
+    solution, not a complete operating-system lockdown system.
+    It cannot guarantee blocking every application, operating-system
+    shortcut, external device or secondary screen. Monitoring
+    capabilities depend on the browser and device.
+  </p>
+</section>
+
+<!-- IMPORTANT RULES -->
+<section class="panel about-card">
+  <div class="panel-kicker">07 / IMPORTANT INFORMATION</div>
+  <h2>Important Examination Rules</h2>
+
+  <ul>
+    <li>The examination timer starts when your session begins.</li>
+    <li>The examination deadline is controlled by the server.</li>
+    <li>Fullscreen mode is intended to provide a focused examination
+        environment, but it does not completely lock your device.</li>
+    <li>If your internet connection is interrupted, reconnect
+        and follow the administrator's instructions.</li>
+    <li>ExamLock does not guarantee automatic submission of an
+        unfinished Google Form.</li>
+    <li>Always verify that your Google Form response has been
+        submitted successfully.</li>
+    <li>If your session is locked unexpectedly, contact the
+        examination administrator.</li>
+  </ul>
+</section>
+
+<!-- PRIVACY -->
+<section class="panel about-card">
+  <div class="panel-kicker">08 / PRIVACY & DATA</div>
+  <h2>Candidate Data & Privacy</h2>
+
+  <p>
+    ExamLock may collect candidate-provided information such as
+    name and roll number, examination session details, timestamps
+    and selected browser activity events.
+  </p>
+
+  <p>
+    Google Forms handles the actual examination responses according
+    to the form owner's Google account settings and privacy policies.
+  </p>
+
+  <p>
+    Examination information and audit records should only be accessed
+    by authorized examination administrators for legitimate
+    examination-related purposes.
+  </p>
+</section>
+
+<!-- AUTHOR -->
 <section class="panel about-author">
   <div>
-    <div class="panel-kicker">PROJECT AUTHOR</div>
+    <div class="panel-kicker">PROJECT DEVELOPER</div>
     <h2>Shivam Patel</h2>
-    <a href="mailto:shivamsinghpatel5297@gmail.com">shivamsinghpatel5297@gmail.com</a>
+    <p class="muted-copy">
+      Developer of ExamLock Lite
+    </p>
+    <a href="mailto:shivamsinghpatel5297@gmail.com">
+      shivamsinghpatel5297@gmail.com
+    </a>
   </div>
 </section>
+
+<section class="panel about-card">
+  <div class="panel-kicker">FINAL ACKNOWLEDGEMENT</div>
+  <h2>Fair Examination. Responsible Participation.</h2>
+  <p>
+    By proceeding with the examination, you acknowledge that you
+    have read and understood these instructions and agree to follow
+    the examination rules established by the administrator.
+  </p>
+  <p class="muted-copy">
+    Thank you for using ExamLock Lite. We wish you success in your examination.
+  </p>
+</section>
+
 {% endblock %}
